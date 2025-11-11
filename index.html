@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Student Marks Portal</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f4f6f8; text-align: center; padding: 30px; }
+    .card {
+      background: white; 
+      border-radius: 10px;
+      padding: 30px;
+      width: 450px;
+      margin: 20px auto;
+      box-shadow: 0 0 10px rgba(0,0,0,0.15);
+    }
+    img.logo { width: 80px; margin-bottom: 10px; }
+    h2 { margin-top: 5px; color: #1e40af; }
+    input, button { width: 90%; margin: 8px; padding: 10px; border-radius: 5px; border: 1px solid #ccc; }
+    button { background: #2563eb; color: white; font-weight: bold; cursor: pointer; }
+    table { border-collapse: collapse; width: 100%; margin-top: 20px; }
+    td, th { border: 1px solid #aaa; padding: 5px 8px; text-align: center; }
+    .signature { text-align: right; margin-top: 30px; }
+    .signature img { width: 120px; display: block; margin-left: auto; }
+    .signature p { margin-top: 0; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <img src="logo.png" alt="School Logo" class="logo">
+    <h2>ABC Public School</h2>
+    <h4>Student Marks Portal</h4>
+    <input type="text" id="roll" placeholder="Enter Roll Number"><br>
+    <button onclick="search()">View Marks</button>
+    <div id="result"></div>
+  </div>
+
+  <script>
+    async function search() {
+      const roll = document.getElementById("roll").value.trim();
+      const resultDiv = document.getElementById("result");
+      if (!roll) {
+        resultDiv.innerHTML = "<p style='color:red;'>Please enter roll number.</p>";
+        return;
+      }
+
+      try {
+        const res = await fetch("marks.csv");
+        const text = await res.text();
+        const rows = text.trim().split("\n").map(r => r.split(","));
+        const headers = rows[0];
+        const data = rows.slice(1);
+
+        const student = data.find(r => r[0].trim() === roll);
+        if (!student) {
+          resultDiv.innerHTML = "<p style='color:red;'>No record found.</p>";
+          return;
+        }
+
+        let table = "<table><tr>";
+        headers.slice(1).forEach(h => table += `<th>${h}</th>`);
+        table += "</tr><tr>";
+        student.slice(1).forEach(v => table += `<td>${v}</td>`);
+        table += "</tr></table>";
+
+        resultDiv.innerHTML = `
+          <h3>Marks Card</h3>
+          <p><strong>Name:</strong> ${student[1]}</p>
+          <p><strong>Roll No:</strong> ${student[0]}</p>
+          ${table}
+          <div class="signature">
+            <img src="sign.png" alt="Principal Sign">
+            <p>Principal</p>
+          </div>
+        `;
+      } catch (err) {
+        resultDiv.innerHTML = "<p style='color:red;'>Error loading data.</p>";
+      }
+    }
+  </script>
+</body>
+</html>
